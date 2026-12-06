@@ -1,6 +1,6 @@
 ---
 name: brand-creator
-description: Create a professional logo, wordmark and full brand kit from a company or startup name, using research on 8,332 real tech logos from 6,259 brands. Shows three to five finished directions for the user to choose from, then delivers the chosen logo in brand color, black, white and reverse, a wordmark, lockups, app icon, favicons, palette and an offline brand board, with every file as SVG and transparent PNG. Use when asked to create a logo, a wordmark, a brand, a brand kit or brand identity, to change a logo's colors, or to export the full logo assets.
+description: Create a professional logo, wordmark and full brand kit from a company or startup name, using research on 8,332 real tech logos from 6,259 brands. Shows three to five finished directions for the user to choose from, then delivers the chosen logo in brand color, black, white and reverse, a wordmark, lockups, app icon, favicons, palette and an offline brand board, with every file as SVG and transparent PNG. Works in a chosen logo style, including Geometric Monogram: custom-built letterforms, interlocking initials, angular geometry and clever negative space. Use when asked to create a logo, a wordmark, a brand, a brand kit, brand identity or a monogram, to change a logo's colors or style, or to export the full logo assets.
 ---
 
 # Brand creator
@@ -26,13 +26,27 @@ From `research/patterns.md` (8,332 labeled logos) and `research/case_studies.md`
 
 These are associations in a sample, not laws. Break one only with a reason you can state.
 
+## Logo styles
+
+A style decides what the symbol candidates are made of. The registry is `scripts/styles.py`; every script reads it.
+
+| Style id | Name | What the symbols are |
+|---|---|---|
+| `auto` | Let the research decide | The default: a mix of designed initials, abstract geometry and simple marks, as in step 4. |
+| `letterform` | Designed initial | One initial built as an object: cut, folded or made from parts. |
+| `geometric` | Abstract geometry | One to three flat shapes with a single geometric idea. |
+| `wordmark` | Wordmark only | The name set tight and heavy; the symbol is kept for the app icon. |
+| `geometric-monogram` | Geometric Monogram | Custom-built letterforms, interlocking initials, angular geometry, and clever negative space. |
+
+Use the style the user names ("make it a monogram", "Geometric Monogram style", "interlocking initials"). If they name none, use `auto`. Write the style id as `"style"` in `candidates.json`, `options.json` and `brand.json`, and say it in the brief. The builder checks every symbol against the style's rules, and the options sheet and brand board show the style. For Geometric Monogram, read `references/geometric-monogram.md` before step 4: it replaces the symbol ideas of step 4 with the monogram constructions and their generator.
+
 ## Workflow
 
 Work in `brands/<slug>/` (create it). Before the options, ask the user nothing beyond the name, unless they have not said what the company does; then ask that one question. Use any color or style preference they gave. Steps 1 to 6 explore and end with an options sheet; stop there and wait for the user's choice. Steps 7 to 9 build the full kit for that choice only. If the user says up front to skip the choice ("just build it", "surprise me"), build your top option and keep the others as alternatives.
 
 ### 1. Brief
 
-Write `brands/<slug>/brief.md` in five lines: what the company does and for whom, its category archetype (pick one from `.claude/skills/brand-creator/references/archetypes.md`), three adjectives, the color strategy (black led, or one named saturated color, and why), and what the closest competitors' logos look like so you can stand apart.
+Write `brands/<slug>/brief.md` in five lines: what the company does and for whom, its category archetype (pick one from `.claude/skills/brand-creator/references/archetypes.md`), three adjectives, the color strategy (black led, or one named saturated color, and why), and what the closest competitors' logos look like so you can stand apart. Add a sixth line with the logo style (see Logo styles) and, for Geometric Monogram, the initials you will build from.
 
 ### 2. Look at real references
 
@@ -66,6 +80,15 @@ Add 16 to 24 original symbols to `candidates.json` as SVG bodies with color toke
 - Vary the ideas: designed initial letterform, abstract geometry, a cut or fold, bars or rays, dots or grid, one simple object only if it says something true about the company.
 - Do not draw the company name's literal meaning as a picture, and do not imitate a famous logo.
 
+**Geometric Monogram.** When the style is `geometric-monogram`, do not draw the step 4 idea mix. Generate the monogram concepts instead, then judge and refine them as `references/geometric-monogram.md` describes:
+
+```bash
+python3 -I scripts/monogram.py --name "<Company Name>" --out brands/<slug>/candidates.json
+python3 -I scripts/preview.py --candidates brands/<slug>/candidates.json
+```
+
+The generator builds every letter on one modular grid, combines the initials in different constructions, drops combinations where a letter stops reading, and writes the concepts strongest first with a note on how each is built. You may add your own symbols to the same file, built the same way.
+
 Render, look, then narrow to the best four. Add `lockups` pairs and render again to see the best three symbol and wordmark pairs together. A lockup pair may carry `cap_ratio` and `gap` to try sizes (see step 7).
 
 ### 5. Color
@@ -74,7 +97,7 @@ Pick the primary from the brief: either black led (ink as the main color, the pr
 
 ### 6. Show the options and wait for a choice (do not skip)
 
-Turn the best work from steps 3 to 5 into three to five finished directions, each a complete logo: one symbol, one wordmark setting and one palette. Make them really different (another symbol idea, another type feel, or another hue family), not small variations of one logo, and order them with your recommendation first. Write `brands/<slug>/options.json` (format in `scripts/preview.py`) and render it:
+Turn the best work from steps 3 to 5 into three to five finished directions, each a complete logo: one symbol, one wordmark setting and one palette. Make them really different (another symbol idea, another type feel, or another hue family), not small variations of one logo, and order them with your recommendation first. For Geometric Monogram that means different constructions (a shared stem, a reveal, an interlock, a single letterform), never the same construction in another color. Put `"style"` at the top of `options.json`; an option may carry its own `"style"` when the sheet mixes styles. Write `brands/<slug>/options.json` (format in `scripts/preview.py`) and render it:
 
 ```bash
 python3 -I scripts/preview.py --options brands/<slug>/options.json
@@ -91,6 +114,7 @@ Only after the user has picked. Write `brands/<slug>/brand.json` with the chosen
 ```json
 {
   "name": "Acme",
+  "style": "auto",
   "tagline": "What it does in one line",
   "rationale": "Two sentences: why this logo fits the company and its category.",
   "colors": {"primary": "#FF5A1F", "accent": "#FFB800", "ink": "#0E0E10", "paper": "#FFFFFF",
@@ -107,7 +131,7 @@ Only after the user has picked. Write `brands/<slug>/brand.json` with the chosen
 }
 ```
 
-`lockup.cap_ratio` is the word's cap height as a share of the symbol height (default 0.66) and `gap` the space between them (default 0.24); `stack_cap_ratio` and `stack_gap` do the same for the stacked logo (defaults 0.36 and 0.24). Real lockups put the word's full ink at about 0.9 of the symbol height. Uppercase words and lowercase words with ascenders and descenders look right near the default; a lowercase word with few ascenders (like "nook" or "lumen") needs about 0.8.
+`style` is the id from Logo styles (leave it out or use `auto` for the default); keep the same style on the alternatives unless an option was made in another style, then give that alternative its own `"style"`. `lockup.cap_ratio` is the word's cap height as a share of the symbol height (default 0.66) and `gap` the space between them (default 0.24); `stack_cap_ratio` and `stack_gap` do the same for the stacked logo (defaults 0.36 and 0.24). Real lockups put the word's full ink at about 0.9 of the symbol height. Uppercase words and lowercase words with ascenders and descenders look right near the default; a lowercase word with few ascenders (like "nook" or "lumen") needs about 0.8.
 
 The alternatives are the options the user did not pick (each label keeps its option number from the sheet so the user can still say "use option 3"). A color only alternative must differ clearly at thumbnail size (another hue family, or black led), not a nearby shade. Then:
 
@@ -127,6 +151,7 @@ Read `brands/<slug>/board.png` (the whole board on a light theme; add `--theme d
 - No gradient, shadow, outline or more than three colors anywhere.
 - The build printed no contrast warning, and the on brand color tiles and app icon read clearly.
 - It does not resemble a famous logo or a direct competitor's.
+- If a style was chosen, the build printed it and the board shows it. For Geometric Monogram: every letter still reads in the black version and at 16 px, the cut outs are open in the white and reverse versions, and the mark looks like drawn type, not two letters typed next to each other.
 
 ### 9. Deliver
 
@@ -153,6 +178,8 @@ Edit `brand.json` and rebuild; never hand edit the generated files.
 | "Bigger text", "closer", "more space" | Adjust `lockup.cap_ratio` or `lockup.gap`. |
 | "Just a wordmark" | Keep the main symbol for the app icon only and recommend the wordmark file as the logo. |
 | "Different style", "more playful", "more serious" | Go back to steps 3 to 6 with new candidates and show a new options sheet. |
+| "Make it a monogram", "Geometric Monogram", "interlock the initials" | Set `"style": "geometric-monogram"`, run `scripts/monogram.py` (step 4) and show a new options sheet. |
+| "Use these letters", "build it from E and X" | Run `scripts/monogram.py --initials EX` and show a new options sheet. |
 
 ## Rules
 
