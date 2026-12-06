@@ -145,7 +145,7 @@ if(/^#(light|dark)$/.test(location.hash)){document.documentElement.setAttribute(
 document.querySelectorAll('#theme button').forEach(b=>b.onclick=()=>{const t=b.dataset.t;if(t==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',t);document.querySelectorAll('#theme button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
 $('#reset').onclick=()=>{C=JSON.parse(JSON.stringify(DEF));pickers();render()};
 $('#bn').textContent=D.name;$('#bt').textContent=D.tagline||'Brand kit';
-const W=$('#why');for(const[t,v]of[['Why this logo',D.rationale],['Symbol',D.symbol_idea],['Wordmark',D.wordmark_idea],['Color',D.color_idea]])if(v){const e=document.createElement('div');e.innerHTML='<h3></h3><p class="mute"></p>';e.querySelector('h3').textContent=t;e.querySelector('p').textContent=v;W.append(e)}
+const W=$('#why');for(const[t,v]of[['Why this logo',D.rationale],['Style',D.style],['Symbol',D.symbol_idea],['Wordmark',D.wordmark_idea],['Color',D.color_idea]])if(v){const e=document.createElement('div');e.innerHTML='<h3></h3><p class="mute"></p>';e.querySelector('h3').textContent=t;e.querySelector('p').textContent=v;W.append(e)}
 pickers();render();
 </script>
 </body>
