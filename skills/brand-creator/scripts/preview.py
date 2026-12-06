@@ -41,7 +41,7 @@ h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#777;margi
 .c{background:#fff;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px}
 .c b{font:12px Menlo,monospace;color:#C00}.c i{font-style:normal;color:#777;font-size:12px}
 .t{height:110px;display:flex;align-items:center;justify-content:center}.t svg{max-width:90%;max-height:70px}
-.row{display:flex;align-items:center;gap:14px;justify-content:center}.row>div{display:flex;align-items:center;justify-content:center}
+.row{display:flex;align-items:center;gap:14px;justify-content:center}.sty{margin:0 24px;color:#555}.row>div{display:flex;align-items:center;justify-content:center}
 """
 
 
@@ -75,8 +75,12 @@ def chrome_shot(page_html, out_png, width, height=None, fragment=""):
 def candidates(path):
     c = json.load(open(path))
     name, col = c["name"], c["colors"]
+    style = B.STYLE_REGISTRY.get(c.get("style"))
+    notes = c.get("symbol_notes") or []
     sc = B.schemes(col)
     html = ["<style>%s</style>" % CSS]
+    if style["id"] != B.STYLE_REGISTRY.DEFAULT:
+        html.append("<h2>Style: %s</h2><p class=sty>%s</p>" % (style["name"], style["description"]))
     wmos = []
     if c.get("wordmarks"):
         html.append("<h2>Wordmarks</h2><div class='g w'>")
@@ -94,6 +98,7 @@ def candidates(path):
         raw = []
         for i, s in enumerate(c["symbols"]):
             B.check_symbol(s, "symbol %d" % (i + 1))
+            B.check_style(s, style["id"], "symbol %d" % (i + 1))
             raw.append(B.Uniq.ids(s))
         syms = B.normalize_symbols(raw)
         html.append("<h2>Symbols</h2><div class='g s'>")
@@ -103,10 +108,11 @@ def candidates(path):
             mono = B.svg_doc(B.paint(tpl, sc["black"]), vb)
             app = B.svg_doc(B.paint(B.comp_appicon(s, 0.2)[0], dict(sc["on-primary"], **{"{BG}": col["primary"]})), (0, 0, 100, 100), 0)
             html.append("<div class=c><b>S%d</b><div class=row><div style='width:96px;height:96px'>%s</div><div style='width:96px;height:96px'>%s</div>"
-                        "<div style='width:72px;height:72px'>%s</div><div style='width:32px;height:32px'>%s</div><div style='width:16px;height:16px'>%s</div></div></div>" % (
+                        "<div style='width:72px;height:72px'>%s</div><div style='width:32px;height:32px'>%s</div><div style='width:16px;height:16px'>%s</div></div>%s</div>" % (
                             i + 1, col_svg.replace("<svg ", "<svg style='width:100%;height:100%' "), mono.replace("<svg ", "<svg style='width:100%;height:100%' "),
                             app.replace("<svg ", "<svg style='width:100%;height:100%' "), app.replace("<svg ", "<svg style='width:100%;height:100%' "),
-                            mono.replace("<svg ", "<svg style='width:100%;height:100%' ")))
+                            mono.replace("<svg ", "<svg style='width:100%;height:100%' "),
+                            "<i>%s</i>" % notes[i] if i < len(notes) else ""))
         html.append("</div>")
     if c.get("lockups") and syms and wmos:
         html.append("<h2>Lockups</h2><div class='g l'>")
@@ -131,6 +137,7 @@ min-width:34px;height:34px;display:flex;align-items:center;justify-content:cente
 .tile{height:110px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:16px}
 .tile svg{max-width:80%;max-height:46px}.sw{display:flex;gap:8px;align-items:center;color:#666;font-size:13px}
 .sw span{width:18px;height:18px;border-radius:6px;display:inline-block;border:1px solid #0001}.why{color:#444}
+.chip{margin-left:auto;font-size:12px;color:#555;background:#F1F1EE;border-radius:999px;padding:4px 10px}
 """
 
 
@@ -138,9 +145,11 @@ def options(path):
     """Render a few finished directions side by side so the user can choose one before the full kit is built."""
     c = json.load(open(path))
     name, base_col, opts = c["name"], c.get("colors", {}), c["options"]
+    base_style = B.STYLE_REGISTRY.get(c.get("style"))
     raw = []
     for i, o in enumerate(opts):
         B.check_symbol(o["symbol"]["svg"], "option %d symbol" % (i + 1))
+        B.check_style(o["symbol"]["svg"], o.get("style", base_style["id"]), "option %d symbol" % (i + 1))
         raw.append(B.Uniq.ids(o["symbol"]["svg"]))
     syms = B.normalize_symbols(raw)
     cards = []
@@ -156,14 +165,16 @@ def options(path):
         app = B.svg_doc(B.paint(B.comp_appicon(s, 0.2)[0], app_m), (0, 0, 100, 100), 0)
         mono = B.svg_doc(B.paint(B.comp_symbol(s)[0], sc["black"]), B.comp_symbol(s)[1])
         fit = "<svg style='width:100%;height:100%' "
+        ostyle = B.STYLE_REGISTRY.get(o.get("style", base_style["id"]))
+        chip = "<span class=chip>%s</span>" % ostyle["name"] if ostyle["id"] != B.STYLE_REGISTRY.DEFAULT else ""
         swatches = "".join("<span style='background:%s'></span>%s" % (col[k], col[k]) for k in ("primary", "ink") if k in col)
         cards.append(
-            "<div class=k><div class=h><div class=n>%d</div><b>%s</b></div><div class=hero>%s</div>"
+            "<div class=k><div class=h><div class=n>%d</div><b>%s</b>%s</div><div class=hero>%s</div>"
             "<div class=strip><div class=tile style='background:%s'>%s</div>"
             "<div class=tile style='background:#FAFAF8'><div style='width:44px;height:44px'>%s</div><div style='width:44px;height:44px'>%s</div></div>"
             "<div class=tile style='background:#FAFAF8'><div style='width:32px;height:32px'>%s</div><div style='width:16px;height:16px'>%s</div></div></div>"
             "<div class=sw>%s %s</div><div class=why>%s</div></div>" % (
-                o.get("number", i + 1), o.get("label", "Option %d" % o.get("number", i + 1)), hero, col.get("ink", "#0E0E10"), rev,
+                o.get("number", i + 1), o.get("label", "Option %d" % o.get("number", i + 1)), chip, hero, col.get("ink", "#0E0E10"), rev,
                 app.replace("<svg ", fit), mono.replace("<svg ", fit), app.replace("<svg ", fit), mono.replace("<svg ", fit),
                 swatches, ("&nbsp; " + o["colors_name"]) if o.get("colors_name") else "", o.get("why", "")))
     page = ("<!doctype html><meta charset=utf-8><title>%s options</title><style>%s</style><header><h1>%s: choose a direction</h1>"
