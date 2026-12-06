@@ -211,7 +211,9 @@ def letter(ch, stroke=S, width=None):
     elif ch == "J":
         st += [[(R, 0), (R, B - c), (R - c, B), (L, B), (L, B - c)]]
     elif ch == "K":
-        st += [[(L, 0), (L, H)], [(L + h, M + h), (R + e * 0.5, -e)], [(L + s, M - h), (R + e * 0.5, H + e)]]
+        # Both arms start inside the stem and the lower arm starts above the upper one's foot, so the
+        # junction is one solid wedge with no notch.
+        st += [[(L, 0), (L, H)], [(L, M + s * 0.6), (R + e * 0.5, -e)], [(L, M - s * 0.9), (R + e * 0.5, H + e)]]
     elif ch == "L":
         st += [[(L, 0), (L, B), (w, B)]]
     elif ch == "M":
@@ -519,7 +521,8 @@ def fused_cut(base):
     xm = (x0 + x1) / 2.0
     xt, xb = xm + H * 0.5, xm - H * 0.5
     svg = masked(base.svg.replace("{U}", "c{U}"), _cut_band(xt, xb), "f")
-    return Concept("fused-cut", svg, base.note.split(":")[0] + " with one diagonal cut through the join",
+    letters = " and ".join(part[0] for part in base.parts)
+    return Concept("fused-cut", svg, "Fused cut: %s joined on one stroke, with one diagonal cut through the join" % letters,
                    lambda p: base.ink(p) and not _in_band(p, xt, xb), base.parts, base.box)
 
 
