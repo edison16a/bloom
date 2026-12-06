@@ -1,0 +1,83 @@
+{
+ "name": "Kestrel Exchange",
+ "tagline": "Trading infrastructure for small funds",
+ "style": "geometric-monogram",
+ "rationale": "A mirrored E and a K grow out of one stem, so the mark reads both ways.",
+ "colors": {
+  "primary": "#1B3BFF",
+  "accent": "#0E0E10",
+  "ink": "#0E0E10",
+  "paper": "#FFFFFF",
+  "idea": "Exchange Blue #1B3BFF."
+ },
+ "symbol": {
+  "svg": "<path d='M0 2.4L5.6 2.4L5.6 9.6L0 9.6L0 12L8 12L8 0L0 0ZM6.8 4.8L0.6 4.8L0.6 7.2L6.8 7.2Z' fill='{P}'/><path d='M8 0L8 12L5.6 12L5.6 0ZM5.85 6.71L11.03 0L14.07 0L7.75 8.17ZM7.77 3.13L14.21 12L11.25 12L5.83 4.55Z' fill='{P}'/>",
+  "idea": "A mirrored E and a K grow out of one stem, so the mark reads both ways."
+ },
+ "wordmark": {
+  "font": "space-grotesk-700",
+  "case": "upper",
+  "tracking": 0.04,
+  "accent_chars": [],
+  "custom_glyphs": {},
+  "idea": "A geometric sans with the same straight cut feel as the monogram."
+ },
+ "lockup": {
+  "cap_ratio": 0.62,
+  "gap": 0.24
+ },
+ "app_icon": {
+  "inset": 0.2,
+  "symbol_color": "#FFFFFF"
+ },
+ "alternatives": [
+  {
+   "label": "Option 2: Negative space reveal",
+   "why": "An E carved out of a heavy K.",
+   "style": "geometric-monogram",
+   "symbol": {
+    "svg": "<mask id='mr{U}'><rect x='-50' y='-50' width='200' height='200' fill='#fff'/><path d='M7.74 3.15L3.57 3.15L3.57 8.85L7.74 8.85L7.74 9.96L7.74 9.96L2.46 9.96L2.46 2.04L7.74 2.04ZM3.02 5.45L7.35 5.45L7.35 6.55L3.02 6.55Z' fill='#000'/></mask><g mask='url(#mr{U})'><path d='M3.24 0L3.24 12L0 12L0 0ZM0.31 6.99L5.4 0L9.41 0L2.93 8.9ZM2.96 2.17L9.62 12L5.71 12L0.28 3.99Z' fill='{P}'/></g>"
+   },
+   "wordmark": {
+    "font": "archivo-800",
+    "case": "upper",
+    "tracking": 0.02
+   },
+   "colors": {
+    "primary": "#7A3CFF"
+   }
+  },
+  {
+   "label": "Option 3: Interlock",
+   "why": "E laid over K, separated by a cut gap that keeps both readable in one color.",
+   "style": "geometric-monogram",
+   "symbol": {
+    "svg": "<mask id='mi{U}'><rect x='-50' y='-50' width='200' height='200' fill='#fff'/><path d='M14.8 2.4L9.2 2.4L9.2 9.6L14.8 9.6L14.8 12L6.8 12L6.8 0L14.8 0ZM8 4.8L14.2 4.8L14.2 7.2L8 7.2Z' fill='#000' stroke='#000' stroke-width='2' stroke-linejoin='miter'/></mask><g mask='url(#mi{U})'><path d='M2.4 0L2.4 12L0 12L0 0ZM0.25 6.71L5.43 0L8.47 0L2.15 8.17ZM2.17 3.13L8.61 12L5.65 12L0.23 4.55Z' fill='{P}'/></g><path d='M14.8 2.4L9.2 2.4L9.2 9.6L14.8 9.6L14.8 12L6.8 12L6.8 0L14.8 0ZM8 4.8L14.2 4.8L14.2 7.2L8 7.2Z' fill='{P}'/>"
+   },
+   "wordmark": {
+    "font": "geist-800",
+    "case": "lower",
+    "tracking": -0.04
+   },
+   "colors": {
+    "primary": "#FF4F1A"
+   }
+  },
+  {
+   "label": "Option 4: Custom letterform",
+   "why": "A heavy K with one diagonal cut.",
+   "style": "geometric-monogram",
+   "symbol": {
+    "svg": "<mask id='ms{U}'><rect x='-50' y='-50' width='200' height='200' fill='#fff'/><path d='M7.16 -2L8.16 -2L3.19 14L2.19 14Z' fill='#000'/></mask><g mask='url(#ms{U})'><path d='M3.36 0L3.36 12L0 12L0 0ZM0.32 7.03L5.4 0L9.55 0L3.04 9ZM3.07 2.04L9.77 12L5.72 12L0.29 3.91Z' fill='{P}'/></g>"
+   },
+   "wordmark": {
+    "font": "chakra-petch-600",
+    "case": "upper",
+    "tracking": 0.06
+   },
+   "colors": {
+    "primary": "#00A86B"
+   }
+  }
+ ]
+}

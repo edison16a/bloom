@@ -1,0 +1,83 @@
+{
+ "name": "Nova Analytics",
+ "tagline": "Product analytics for mobile teams",
+ "style": "geometric-monogram",
+ "rationale": "N and A are built on one common stroke.",
+ "colors": {
+  "primary": "#6A2BFF",
+  "accent": "#0E0E10",
+  "ink": "#0E0E10",
+  "paper": "#FFFFFF",
+  "idea": "Nova Violet #6A2BFF."
+ },
+ "symbol": {
+  "svg": "<path d='M2.4 0L2.4 12L0 12L0 0ZM9.2 0L9.2 12L6.8 12L6.8 0ZM3.08 0L8.78 12L6.12 12L0.42 0Z' fill='{P}'/><path d='M6.8 12L6.8 3.08L9.88 0L12.92 0L16 3.08L16 12L13.6 12L13.6 4.08L11.92 2.4L10.88 2.4L9.2 4.08L9.2 12ZM8 6L14.8 6L14.8 8.4L8 8.4Z' fill='{P}'/>",
+  "idea": "N and A are built on one common stroke."
+ },
+ "wordmark": {
+  "font": "geist-800",
+  "case": "lower",
+  "tracking": -0.05,
+  "accent_chars": [],
+  "custom_glyphs": {},
+  "idea": "A geometric sans with the same straight cut feel as the monogram."
+ },
+ "lockup": {
+  "cap_ratio": 0.62,
+  "gap": 0.24
+ },
+ "app_icon": {
+  "inset": 0.2,
+  "symbol_color": "#FFFFFF"
+ },
+ "alternatives": [
+  {
+   "label": "Option 2: Negative space reveal",
+   "why": "An N carved out of a heavy A.",
+   "style": "geometric-monogram",
+   "symbol": {
+    "svg": "<mask id='mr{U}'><rect x='-50' y='-50' width='200' height='200' fill='#fff'/><path d='M3.18 2.04L3.18 9.96L2.07 9.96L2.07 2.04ZM8.14 2.04L8.14 9.96L7.03 9.96L7.03 2.04ZM3.56 2.04L7.91 9.96L6.65 9.96L2.3 2.04Z' fill='#000'/></mask><g mask='url(#mr{U})'><path d='M0 12L0 3.39L3.39 0L6.82 0L10.21 3.39L10.21 12L6.97 12L6.97 4.73L5.48 3.24L4.73 3.24L3.24 4.73L3.24 12ZM1.62 6L8.59 6L8.59 9.24L1.62 9.24Z' fill='{P}'/></g>"
+   },
+   "wordmark": {
+    "font": "space-grotesk-700",
+    "case": "upper",
+    "tracking": 0.04
+   },
+   "colors": {
+    "primary": "#FF3D6E"
+   }
+  },
+  {
+   "label": "Option 3: Fused cut",
+   "why": "N and A joined on one stroke, with one diagonal cut through the join.",
+   "style": "geometric-monogram",
+   "symbol": {
+    "svg": "<mask id='mf{U}'><rect x='-50' y='-50' width='200' height='200' fill='#fff'/><path d='M13.5 -2L14.5 -2L2.5 14L1.5 14Z' fill='#000'/></mask><g mask='url(#mf{U})'><path d='M2.4 0L2.4 12L0 12L0 0ZM9.2 0L9.2 12L6.8 12L6.8 0ZM3.08 0L8.78 12L6.12 12L0.42 0Z' fill='{P}'/><path d='M6.8 12L6.8 3.08L9.88 0L12.92 0L16 3.08L16 12L13.6 12L13.6 4.08L11.92 2.4L10.88 2.4L9.2 4.08L9.2 12ZM8 6L14.8 6L14.8 8.4L8 8.4Z' fill='{P}'/></g>"
+   },
+   "wordmark": {
+    "font": "sora-700",
+    "case": "title",
+    "tracking": -0.02
+   },
+   "colors": {
+    "primary": "#FFB000"
+   }
+  },
+  {
+   "label": "Option 4: Custom letterform",
+   "why": "A heavy N with one diagonal cut.",
+   "style": "geometric-monogram",
+   "symbol": {
+    "svg": "<mask id='ms{U}'><rect x='-50' y='-50' width='200' height='200' fill='#fff'/><path d='M6.84 -2L7.84 -2L3.08 14L2.08 14Z' fill='#000'/></mask><g mask='url(#ms{U})'><path d='M3 0L3 12L0 12L0 0ZM9.92 0L9.92 12L6.92 12L6.92 0ZM3.82 0L9.41 12L6.1 12L0.51 0Z' fill='{P}'/></g>"
+   },
+   "wordmark": {
+    "font": "archivo-800",
+    "case": "upper",
+    "tracking": 0.02
+   },
+   "colors": {
+    "primary": "#00B3A4"
+   }
+  }
+ ]
+}

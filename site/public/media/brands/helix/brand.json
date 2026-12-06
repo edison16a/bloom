@@ -1,0 +1,67 @@
+{
+ "name": "Helix Quantum",
+ "tagline": "Quantum compute you can rent by the hour",
+ "style": "geometric-monogram",
+ "rationale": "An H carved out of a heavy Q.",
+ "colors": {
+  "primary": "#00A894",
+  "accent": "#0E0E10",
+  "ink": "#0E0E10",
+  "paper": "#FFFFFF",
+  "idea": "Qubit Teal #00A894."
+ },
+ "symbol": {
+  "svg": "<mask id='mr{U}'><rect x='-50' y='-50' width='200' height='200' fill='#fff'/><path d='M3.54 2.04L3.54 9.96L2.43 9.96L2.43 2.04ZM8.5 2.04L8.5 9.96L7.39 9.96L7.39 2.04ZM2.98 5.45L7.95 5.45L7.95 6.55L2.98 6.55Z' fill='#000'/></mask><g mask='url(#mr{U})'><path d='M9.02 7.3L11.89 12L7.39 12L5.74 9.3Z' fill='{P}'/><path d='M3.61 0L7.32 0L10.93 3.61L10.93 8.39L7.32 12L3.61 12L0 8.39L0 3.61ZM5.2 3.84L5.73 3.84L7.09 5.2L7.09 6.8L5.73 8.16L5.2 8.16L3.84 6.8L3.84 5.2Z' fill='{P}' fill-rule='evenodd'/></g>",
+  "idea": "An H carved out of a heavy Q."
+ },
+ "wordmark": {
+  "font": "archivo-800",
+  "case": "upper",
+  "tracking": 0.03,
+  "accent_chars": [],
+  "custom_glyphs": {},
+  "idea": "A geometric sans with the same straight cut feel as the monogram."
+ },
+ "lockup": {
+  "cap_ratio": 0.62,
+  "gap": 0.24
+ },
+ "app_icon": {
+  "inset": 0.2,
+  "symbol_color": "#FFFFFF"
+ },
+ "alternatives": [
+  {
+   "label": "Option 2: Negative overlap",
+   "why": "Where H and Q cross, the ink turns into negative space.",
+   "style": "geometric-monogram",
+   "symbol": {
+    "svg": "<mask id='mx{U}'><rect x='-50' y='-50' width='200' height='200' fill='#fff'/><path d='M10.27 6.83L13.31 12L10.53 12L8.21 8.05Z' fill='#000'/><path d='M6.52 0L9.56 0L12.64 3.08L12.64 8.92L9.56 12L6.52 12L3.44 8.92L3.44 3.08ZM7.52 2.4L8.56 2.4L10.24 4.08L10.24 7.92L8.56 9.6L7.52 9.6L5.84 7.92L5.84 4.08Z' fill='#000' fill-rule='evenodd'/></mask><g mask='url(#mx{U})'><path d='M2.4 0L2.4 12L0 12L0 0ZM9.2 0L9.2 12L6.8 12L6.8 0ZM1.2 4.8L8 4.8L8 7.2L1.2 7.2Z' fill='{P}'/></g><mask id='my{U}'><rect x='-50' y='-50' width='200' height='200' fill='#fff'/><path d='M2.4 0L2.4 12L0 12L0 0ZM9.2 0L9.2 12L6.8 12L6.8 0ZM1.2 4.8L8 4.8L8 7.2L1.2 7.2Z' fill='#000'/></mask><g mask='url(#my{U})'><path d='M10.27 6.83L13.31 12L10.53 12L8.21 8.05Z' fill='{P}'/><path d='M6.52 0L9.56 0L12.64 3.08L12.64 8.92L9.56 12L6.52 12L3.44 8.92L3.44 3.08ZM7.52 2.4L8.56 2.4L10.24 4.08L10.24 7.92L8.56 9.6L7.52 9.6L5.84 7.92L5.84 4.08Z' fill='{P}' fill-rule='evenodd'/></g>"
+   },
+   "wordmark": {
+    "font": "unbounded-700",
+    "case": "upper",
+    "tracking": 0.02
+   },
+   "colors": {
+    "primary": "#E8341C"
+   }
+  },
+  {
+   "label": "Option 3: Custom letterform",
+   "why": "A heavy H with one diagonal cut.",
+   "style": "geometric-monogram",
+   "symbol": {
+    "svg": "<mask id='ms{U}'><rect x='-50' y='-50' width='200' height='200' fill='#fff'/><path d='M7.16 -2L8.16 -2L3.19 14L2.19 14Z' fill='#000'/></mask><g mask='url(#ms{U})'><path d='M3.36 0L3.36 12L0 12L0 0ZM10.35 0L10.35 12L6.99 12L6.99 0ZM1.68 4.32L8.67 4.32L8.67 7.68L1.68 7.68Z' fill='{P}'/></g>"
+   },
+   "wordmark": {
+    "font": "space-grotesk-700",
+    "case": "upper",
+    "tracking": 0.04
+   },
+   "colors": {
+    "primary": "#2340FF"
+   }
+  }
+ ]
+}
