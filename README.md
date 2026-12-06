@@ -39,9 +39,9 @@ Bloom is three AI agents for Claude Code and Codex. You bring the idea. The agen
 |---|---|---|---|
 | 1 | Dot Art | Animated art made of hexagons, LED pixels, dither or letters, dropped into your project as a React component | `skills/dot-art` |
 | 2 | Launch Video | A launch film from a direction and a link: product capture, real music, short lines, cut to the beat in EffectCraft | `skills/video-editor` |
-| 3 | Brand Creator | A logo, wordmark and full brand kit from a company name, based on research on 8,332 real tech logos | `skills/brand-creator` |
+| 3 | Brand Creator | A logo, wordmark and full brand kit from a company name, based on research on 8,332 real tech logos, in a style you pick, including Geometric Monogram | `skills/brand-creator` |
 
-The site in `site/` shows each agent with real work it made: every dot art scene running live, a launch film, and five brands built with the brand builder (Vela, Bloom, Kite, Halo and Tessel). Bloom's own logo came out of Brand Creator.
+The site in `site/` shows each agent with real work it made: every dot art scene running live, a launch film, and eight brands built with the brand builder (Vela, Bloom, Kite, Halo and Tessel, plus the Geometric Monograms Kestrel Exchange, Nova Analytics and Helix Quantum). Bloom's own logo came out of Brand Creator.
 
 ## Set up an agent
 
@@ -69,7 +69,7 @@ Each agent is a folder with a `SKILL.md` that tells your coding agent how to wor
 
 - **Dot Art** is a WebGL2 engine with no runtime dependencies. A scene describes what is drawn with a little GLSL, a photo, a shape or a model. The engine renders it into a low resolution grid and draws each cell as a mark or a letter. Every loop is seamless.
 - **Launch Video** turns a direction into a one page plan, records the real product, finds music with `tools/source.py`, builds the film in EffectCraft through MCP, and checks the render with `gate.py` for loudness, peaks and black frames.
-- **Brand Creator** writes a brief, renders candidates, shows three to five finished options, then builds the chosen one into 18 SVGs, 42 PNGs, a brand board and a zip with `scripts/build_brand.py`.
+- **Brand Creator** writes a brief, renders candidates, shows three to five finished options, then builds the chosen one into 18 SVGs, 42 PNGs, a brand board and a zip with `scripts/build_brand.py`. It works in a chosen logo style from `scripts/styles.py`. For Geometric Monogram, `scripts/monogram.py` draws custom letterforms on a modular grid, combines the initials (shared stems, interlocks, weaves, negative space reveals) and drops any combination where a letter stops reading. The logo page on the site has a style selector whose prompt carries the style id the skill builds with.
 
 ## Technical details
 
@@ -120,6 +120,12 @@ npm run build
 
 ```bash
 npm test
+```
+
+The brand creator has its own tests, run from `skills/brand-creator`:
+
+```bash
+python3 -m unittest discover -s tests
 ```
 
 `npm run build` writes the static site to `site/out`, ready for any static host.
