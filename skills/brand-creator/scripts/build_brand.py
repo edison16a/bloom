@@ -17,6 +17,8 @@ Chromium for PNG rendering (set CHROME=/path/to/chrome if it is not found).
 import argparse, base64, html, io, json, os, re, shutil, subprocess, sys, tempfile, zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "scripts"))
+import styles as STYLE_REGISTRY  # noqa: E402
 FONT_DIR = os.path.join(ROOT, "assets", "fonts")
 TEMPLATE = os.path.join(ROOT, "scripts", "brand_board_template.html")
 
@@ -212,6 +214,21 @@ BAD = re.compile(r"<\s*(script|text|image|foreignObject|linearGradient|radialGra
 def check_symbol(svg, label):
     if BAD.search(svg):
         sys.exit("%s: no scripts, text, images, gradients, filters or style blocks allowed" % label)
+
+
+CURVE_CMD = re.compile(r"\bd\s*=\s*['\"][^'\"]*[AaCcQqSsTt]")
+ROUND = re.compile(r"<\s*(circle|ellipse)\b|\brx\s*=\s*['\"]?(?!0['\" ])[0-9.]+", re.I)
+
+
+def check_style(svg, style_id, label):
+    """Hold a symbol to the rules of its style. Geometric Monogram is straight edged: no curves, no round shapes."""
+    style = STYLE_REGISTRY.get(style_id)
+    rules = style["rules"]
+    if "no-curves" in rules and CURVE_CMD.search(svg):
+        sys.exit("%s: the %s style is built from straight edges only; this symbol has curves" % (label, style["name"]))
+    if "no-round-shapes" in rules and ROUND.search(svg):
+        sys.exit("%s: the %s style is built from sharp polygons; no circles, ellipses or rounded corners" % (label, style["name"]))
+    return style
 
 
 class Uniq:
@@ -418,14 +435,17 @@ def build(brand_path, do_png=True):
             sys.exit("colors.primary is required")
     fonts = list_fonts()
 
-    def prep_symbol(s, label):
+    style = STYLE_REGISTRY.get(b.get("style"))
+
+    def prep_symbol(s, label, style_id):
         check_symbol(s, label)
+        check_style(s, style_id, label)
         return Uniq.ids(s)
 
-    raw = [prep_symbol(b["symbol"]["svg"], "symbol")]
+    raw = [prep_symbol(b["symbol"]["svg"], "symbol", style["id"])]
     for i, a in enumerate(b.get("alternatives", [])):
         if a.get("symbol"):
-            raw.append(prep_symbol(a["symbol"]["svg"], "alternative %d" % i))
+            raw.append(prep_symbol(a["symbol"]["svg"], "alternative %d" % i, a.get("style", style["id"])))
     normed = normalize_symbols(raw)
     main_sym = normed[0]
     alt_syms = iter(normed[1:])
@@ -490,6 +510,7 @@ def build(brand_path, do_png=True):
         wtpl, wvb = comp_wordmark(ao)
         stpl, svb = comp_symbol(sym)
         alts.append({"label": a.get("label", "Option %d" % (i + 2)), "why": a.get("why", ""),
+                     "style": STYLE_REGISTRY.get(a.get("style", style["id"]))["name"],
                      "font": fonts.get(awm["font"], {}).get("family", awm["font"]),
                      "logo": [tpl, vb], "word": [wtpl, wvb], "sym": [stpl, svb], "colors": a.get("colors")})
 
@@ -497,6 +518,7 @@ def build(brand_path, do_png=True):
     data = {
         "name": name, "slug": slug, "tagline": b.get("tagline", ""), "colors": c,
         "rationale": b.get("rationale", ""), "symbol_idea": b["symbol"].get("idea", ""),
+        "style": style["name"] if style["id"] != STYLE_REGISTRY.DEFAULT else "",
         "wordmark_idea": b["wordmark"].get("idea", ""), "color_idea": c.get("idea", ""),
         "type": {"family": fi["family"], "weight": fi["weight"], "case": wm.get("case", "as-is"),
                  "tracking": wm.get("tracking", 0), "license": "SIL Open Font License"},
@@ -526,7 +548,8 @@ SVG files are vector and scale to any size. PNG files have transparent backgroun
                 z.write(full, os.path.join("%s-brand-kit" % slug, os.path.relpath(full, os.path.join(outdir, "assets"))))
         z.write(os.path.join(outdir, "brand-board.html"), "%s-brand-kit/brand-board.html" % slug)
     n_png = len(os.listdir(pngdir))
-    print("built %s: %d SVG, %d PNG, board and zip in %s" % (name, len(files), n_png, outdir))
+    shown = "" if style["id"] == STYLE_REGISTRY.DEFAULT else " (%s)" % style["name"]
+    print("built %s%s: %d SVG, %d PNG, board and zip in %s" % (name, shown, len(files), n_png, outdir))
 
 
 def main():
