@@ -1,4 +1,5 @@
 import { site } from "@/content/site";
+import type { LogoStyle } from "@/content/logoStyles";
 import { skillById, skills, type Skill, type SkillId } from "@/content/skills";
 
 /**
@@ -90,5 +91,14 @@ export function setupAllPrompt(): string {
     number(steps),
     "",
     "When you are done, give me one line per agent with what is ready and anything I still need to do.",
+  ].join("\n");
+}
+
+/** The prompt behind a logo style: asks the agent for a brand in that style, using the style id the skill reads. */
+export function brandPrompt(style: LogoStyle): string {
+  return [
+    "Use the Brand Creator agent from Bloom to make a brand for [company name], which [what the company does].",
+    `Work in the ${style.name} style (style id "${style.id}"): ${style.description}`,
+    "Show me the options sheet first and wait for my pick before you build the full kit.",
   ].join("\n");
 }
