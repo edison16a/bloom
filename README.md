@@ -38,7 +38,7 @@ Bloom is three AI agents for Claude Code and Codex. You bring the idea. The agen
 | | Agent | What it does | Folder |
 |---|---|---|---|
 | 1 | Dot Art | Animated art made of hexagons, LED pixels, dither or letters, dropped into your project as a React component | `skills/dot-art` |
-| 2 | Launch Video | A launch film from a direction and a link: product capture, real music, short lines, cut to the beat in EffectCraft | `skills/video-editor` |
+| 2 | Launch Video | A launch film from a direction and a link: product capture, real music on a measured beat grid, aligned captions, moves checked frame by frame and landed on the beat in EffectCraft, and full 2D films on the cinetic kit | `skills/video-editor` |
 | 3 | Brand Creator | A logo, wordmark and full brand kit from a company name, based on research on 8,332 real tech logos, in a style you pick, including Geometric Monogram | `skills/brand-creator` |
 
 The site in `site/` shows each agent with real work it made: every dot art scene running live, a launch film, and eight brands built with the brand builder (Vela, Bloom, Kite, Halo and Tessel, plus the Geometric Monograms Kestrel Exchange, Nova Analytics and Helix Quantum). Bloom's own logo came out of Brand Creator.
