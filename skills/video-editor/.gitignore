@@ -15,5 +15,8 @@ tools/voice/.venv-*/
 # capture tool dependencies
 tools/capture/node_modules/
 
+# the pinned cinetic kit for 2D films (tools/cinetic/setup.sh fetches it)
+tools/cinetic/upstream/
+
 # downloaded speech models
 tools/voice/models/
