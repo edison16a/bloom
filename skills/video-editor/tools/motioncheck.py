@@ -55,8 +55,9 @@ def measure(path, hold=4.0):
                 cuts.update((i, i + 1))
                 continue
             if i not in cuts:
+                if i - 1 not in cuts:      # a wipe or push changes many frames in a row: one transition
+                    add("cut", i)
                 cuts.add(i)
-                add("cut", i)
     for i in range(1, n - 1):
         if i in cuts or (i + 1) in cuts:
             continue
