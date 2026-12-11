@@ -18,15 +18,15 @@ Paths that start with `tools/` are in the video-editor repository (`edison16a/vi
 They give a general direction, raw clips, a website and a repo. You do the rest without asking: the cut, the product clips, the script, the music, the sounds, the footage, the voice if one is missing, and the installs. Ask only when something truly cannot be decided or needs their login, and ask once.
 
 ## Steps
-1. **Look at everything.** `ffprobe`, contact sheet, word-level transcript. Read the site (`capture.cjs survey`) and the repo. Write down what is true, so nothing on screen is invented.
-2. **Cut the speech.** Keep the best take per line, remove dead air and mistakes, leave breaths. Make one plate with one framing.
+1. **Look at everything.** `ffprobe`, contact sheet, word-level transcript (`python3 -I tools/captions.py transcribe RAW --out work/JOB/words.json`; whisperX aligns every word to the audio when it is installed, `--diarize` labels who speaks in an interview). Read the site (`capture.cjs survey`) and the repo. Write down what is true, so nothing on screen is invented.
+2. **Cut the speech.** Keep the best take per line, remove dead air and mistakes, leave breaths. Cut on the word times from `words.json`, never in the middle of a word. Make one plate with one framing.
 3. **Plan on one page.** A table: time, spoken words, what is on screen beside the person, where it comes from. Say which reference film it follows, what music brief, and where there is nothing on screen but the person. Show it and keep going.
 4. **Split the plate.** `swiftc -O tools/matte/matte.swift`, then `tools/matte/split.py PLATE MATTE media --person … --room 0.45 --near 0.88 --blur 10`. Choose values on `--still` frames first. The frame count must match the plate.
 5. **Capture the product.** Record each moment, crop tight, look at every clip for emails, tokens or other people's data, and recapture if any show.
 6. **Build in EffectCraft** with `assets/lib.jsx` and `assets/kit.jsx` (room, then panels, then person, then text). Check every beat with `render_frame`.
-7. **Sound.** Clean the voice, pick real music with `source.py music`, mix per `sound.md`.
+7. **Captions and sound.** Transcribe the finished plate and build the captions: `python3 -I tools/captions.py transcribe media/plate.wav --out work/JOB/words.json`, then `tools/captions.py build work/JOB/words.json --out work/JOB/caps.json --srt output/JOB.srt --jsx work/JOB/ec/caps.jsx --script work/JOB/script.txt` (`--style vertical` for a Short). Load `caps.jsx` before `build.jsx` and call `captions(CAPS, ...)`. Clean the voice, pick real music with `source.py music`, mix per `sound.md`.
 8. **Render, finish, gate.** ProRes from EffectCraft, then H.264 crf 16 and AAC 320k. Then:
-   `python3 -I scripts/gate.py output/JOB.mp4 --script build.jsx --srt output/JOB.srt --plate media/room.mov --end SECONDS`
+   `python3 -I scripts/gate.py output/JOB.mp4 --script build.jsx --srt output/JOB.srt --caps work/JOB/caps.json --plate media/room.mov --end SECONDS --motion`
 9. **Look at it.** Contact sheet, checked against the reference's notes, or beside its frames if the user asked you to open it. Answer the six gate questions in `look.md` with frames. Fix what fails, then render again.
 10. **Deliver.** MP4, SRT, licence list. Say what you cannot hear, what is imperfect, and anything unlicensed. Save and close the apps.
 
