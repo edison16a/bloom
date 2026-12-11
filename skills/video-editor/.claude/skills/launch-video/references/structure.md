@@ -23,6 +23,9 @@ Real macro footage of the object, one huge white line that shrinks, silence, a p
 ## E. Story (Cascade, Atlog)
 Needs real actors or footage from the user. Three lines of white text in empty space, music that lives inside the scene, the product as one plain text overlay, logo, line and URL on black, each alone.
 
+## F. Full 2D (no real footage)
+Type, shapes, a designed world, a logo or an idea explained, with nothing real to film. Built with the cinetic kit, not EffectCraft: read `2d.md`. Never for a film that shows the real product in use.
+
 ## Intro choices
 A direct sentence on black, an archive clip with its sound, a real post, a macro shot of the product, or the person. Never a logo, a title card, or a rhetorical "What if".
 
