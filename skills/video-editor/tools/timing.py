@@ -168,7 +168,7 @@ def snap(plan, base=".", tolerance=0.3):
         shift = target - e["t"]
         if abs(shift) > tolerance or abs(shift) < 1e-3:
             continue
-        prev_end = max((_end(x) for x in ev[:i]), default=0.0)
+        prev_end = max((_end(x) for x in ev[:i] if x["kind"] in MOVES), default=0.0)
         if target < prev_end - 1e-3 and e["kind"] in MOVES:
             continue  # would overlap the move before it
         # Text and clicks that belong to this move travel with it.
