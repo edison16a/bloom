@@ -1,0 +1,5 @@
+# Python packages the tools use. numpy is required; the rest make a tool better when present.
+numpy
+opencv-python-headless   # tools/measure.py and the matte split
+librosa                  # tools/music.py: beat tracked grid, bars, sections, lifts (numpy fallback without it)
+whisperx                 # tools/captions.py: word timings aligned to the audio (whisper-cpp fallback without it)
