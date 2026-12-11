@@ -43,6 +43,9 @@ One per film: the product's own soft brand colour, plain black, plain white, or 
 - The turn: 0.4 to 1.5 s of black or white with no sound, then the product with the music.
 - Never hold a moving camera under a line that has to be read.
 
+## Check it with numbers
+`tools/timing.py check work/JOB/plan.json` holds a beat plan to every number on this page: move lengths, the 1.2 s rest, one thing at a time, line lengths and the gap after them, the event count, the words on screen, and moves landing on the beat when the plan has a music grid. `tools/timing.py snap` moves each move onto its nearest beat first. After the render, `tools/motioncheck.py` (run by the gate) measures every frame for one frame glitches, pops, and moves that start or stop dead, which is how "nothing starts or stops suddenly" is checked.
+
 ## Endings (seen in all of them)
 1. The last picture fades or becomes the field, 0.3 s.
 2. Logo alone, centred, 0.4 s fade. No shine or bounce. A line drawn logo (Ghost) is allowed if it is the real mark.
