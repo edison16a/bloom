@@ -14,7 +14,7 @@ Copy `assets/lib.jsx` (easing) and `assets/kit.jsx` (pieces) beside your build s
 | `nameText(name, role, x, y, inT, outT)` | plain white name and role |
 | `phrase([[words, isItalic], ...], x, y, size, times, outT)` | spoken phrase with one italic word |
 | `listText(rows, x, y, size, lead, times, outT)` | plain list, one line per spoken item |
-| `captions(CAPS, cx, y, size, end, skipRanges)` | captions from `[[in, out, text], ...]` |
+| `captions(CAPS, cx, y, size, end, skipRanges)` | captions from `[[in, out, text], ...]`; `tools/captions.py build --jsx caps.jsx` writes `var CAPS` |
 | `logoEnd(file, size, t)` | logo on black |
 
 Product films also load `launch-video/assets/motion.jsx` (windows, camera moves, lines, pointer). See `launch-video/references/motion.md`.
