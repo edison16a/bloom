@@ -14,9 +14,11 @@
   captions.py check work/JOB/caps.json [--style landscape|vertical]
       Checks reading speed, length, gaps and banned characters.
 
-Words are grouped the way a person reads: a break at every pause of 0.35 s or more, at the end of a sentence,
-and when the speaker changes; never more than two lines; a line never ends on a small word like "the" when it
-can be avoided; each caption stays up long enough to read and hands over to the next without a flicker.
+Words are grouped the way a person reads. A phrase ends at every pause of 0.35 s or more, at the end of a
+sentence and when the speaker changes. A phrase too long for one caption is cut where the total cost is lowest:
+no lone words, no caption or line ending on a small word like "the", a preference for breaking after a comma,
+and captions as full as the style allows. Never more than two lines, and each caption stays up long enough to
+read and hands over to the next without a flicker.
 """
 import argparse, difflib, json, os, re, shutil, subprocess, sys, tempfile
 
@@ -30,7 +32,7 @@ JOIN = 0.25           # gaps shorter than this are closed, so captions hand over
 HANDOVER = 0.04       # the gap left between two captions that hand over
 TAIL = 0.2            # how long a caption stays after its last word when nothing follows soon
 WEAK = {"a", "an", "the", "and", "or", "but", "to", "of", "in", "on", "at", "for", "with", "from", "by", "as",
-        "is", "it", "we", "i", "you", "our", "my", "your", "that", "this", "so", "if", "be"}
+        "is", "it", "we", "i", "you", "our", "my", "your", "his", "her", "their", "its", "that", "this", "so", "if", "be"}
 # look.md: none of these on screen. Each is replaced by what a person would write instead.
 BANNED = {"—": ", ", "–": ", ", "--": ", ", "…": ".", "·": " ", "•": " ", "→": " ",
           "←": " ", "●": " ", "✓": "", "✔": ""}
@@ -52,8 +54,21 @@ def have_whisperx():
         return False
 
 
+def _nltk_punkt():
+    """whisperX splits sentences with NLTK's punkt tables before aligning; fetch them once when missing."""
+    try:
+        import nltk
+        try:
+            nltk.data.find("tokenizers/punkt_tab")
+        except LookupError:
+            nltk.download("punkt_tab", quiet=True)
+    except Exception:
+        pass
+
+
 def _whisperx(path, model, language, diarize):
     import whisperx
+    _nltk_punkt()
     device = "cuda" if _cuda() else "cpu"
     audio = whisperx.load_audio(path)
     asr = whisperx.load_model(model, device, compute_type="float16" if device == "cuda" else "int8", language=language)
@@ -190,28 +205,65 @@ def _lines(words, style):
     return best[1] if best else [text]
 
 
-def build(words, style="landscape"):
-    st = STYLES[style]
-    limit = st["line"] * st["lines"]
-    groups, cur = [], []
-    for i, w in enumerate(words):
-        if cur:
-            gap = w["start"] - cur[-1]["end"]
-            text = " ".join(x["w"] for x in cur + [w])
-            ends_sentence = cur[-1]["w"][-1:] in ".?!" and len(cur) >= 2
-            if (gap >= PAUSE or ends_sentence or w.get("speaker") != cur[-1].get("speaker")
-                    or len(text) > limit or w["end"] - cur[0]["start"] > st["max"]):
-                # Do not leave a small word dangling at the end of a caption: carry it into the next one.
-                if len(cur) > 2 and _norm(cur[-1]["w"]) in WEAK and gap < PAUSE and not ends_sentence:
-                    carry = cur.pop()
-                    groups.append(cur)
-                    cur = [carry]
-                else:
-                    groups.append(cur)
-                    cur = []
+def _phrases(words):
+    """Natural units first: a new phrase at every pause, sentence end and change of speaker."""
+    out, cur = [], []
+    for w in words:
+        if cur and (w["start"] - cur[-1]["end"] >= PAUSE or (cur[-1]["w"][-1:] in ".?!" and len(cur) >= 2)
+                    or w.get("speaker") != cur[-1].get("speaker")):
+            out.append(cur)
+            cur = []
         cur.append(w)
     if cur:
-        groups.append(cur)
+        out.append(cur)
+    return out
+
+
+def _chunk_cost(chunk, st):
+    """How bad a caption made of these words is, or None when it breaks a hard limit."""
+    text = " ".join(w["w"] for w in chunk)
+    dur = chunk[-1]["end"] - chunk[0]["start"]
+    if len(text) > st["line"] * st["lines"] or (dur > st["max"] and len(chunk) > 1):
+        return None
+    last = chunk[-1]["w"]
+    cost = 0.0
+    if len(chunk) == 1:
+        cost += 60                      # a lone word reads as a stutter
+    if _norm(last) in WEAK:
+        cost += 45                      # never end on "the", "to", "and" when it can be helped
+    if last[-1:] in ",;:":
+        cost -= 15                      # a comma is a natural place to break
+    fill = len(text) / float(st["line"] * st["lines"])
+    cost += 20 * (1 - fill) ** 2        # prefer fuller captions, so there are fewer changes
+    return cost
+
+
+def _split(phrase, st):
+    """Cut a phrase into captions with the lowest total cost (dynamic programming over break points)."""
+    n = len(phrase)
+    best = [0.0] + [None] * n
+    back = [0] * (n + 1)
+    for j in range(1, n + 1):
+        for i in range(max(0, j - 40), j):
+            if best[i] is None:
+                continue
+            c = _chunk_cost(phrase[i:j], st)
+            if c is None:
+                continue
+            if best[j] is None or best[i] + c < best[j]:
+                best[j], back[j] = best[i] + c, i
+        if best[j] is None:               # a single word longer than a caption: let it stand alone
+            best[j], back[j] = (best[j - 1] or 0.0) + 100, j - 1
+    cuts, j = [], n
+    while j > 0:
+        cuts.append((back[j], j))
+        j = back[j]
+    return [phrase[a:b] for a, b in reversed(cuts)]
+
+
+def build(words, style="landscape"):
+    st = STYLES[style]
+    groups = [g for ph in _phrases(words) for g in _split(ph, st)]
     caps = []
     for gi, g in enumerate(groups):
         a, z = g[0]["start"], g[-1]["end"] + TAIL
