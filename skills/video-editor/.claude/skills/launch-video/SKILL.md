@@ -15,6 +15,7 @@ Paths that start with `tools/` are in the video-editor repository (`edison16a/vi
 3. `../production-video-editing/references/references-studied.md`: the films the user chose. Name the closest one in the plan. The notes are enough. Open its links only when the user asks you to.
 4. `../production-video-editing/references/look.md`: the NEVER list also applies here.
 5. As needed: `../production-video-editing/references/` `sound.md`, `sourcing.md`, `effectcraft.md`, `vertical.md`, and `references/voiceover.md` when nobody speaks.
+6. `references/2d.md` when the film has nothing real to film (shape F): it is built with the cinetic kit instead of EffectCraft.
 
 ## From a link to a film
 | Given | You make |
@@ -33,12 +34,13 @@ Everything is automatic: installs, downloads, capture, music, sounds, footage, v
 3. **Script.** 6 to 10 lines, 3 to 7 words each. Plain words, no marketing. The lines that are spoken or shown are the whole film.
 4. **Record the product.** Real UI, real demo data, one click or state per moment, 2x, stills before and after every click. If the product cannot run, use what the site shows, never a fake UI.
 5. **Find the intro.** Real footage for the argument (`sourcing.md`). If the film needs no intro, start on the product.
-6. **Pick the music** with `source.py music`. Note its tempo, its lift and where the silence goes. Cut to its grid for silent films.
-7. **Voice** if needed, then time to `words.json`.
-8. **Build in EffectCraft** with `../production-video-editing/assets/lib.jsx` and `kit.jsx`, then `assets/motion.jsx` (copy all three beside `build.jsx`). Check every beat.
-9. **Sound.** Music with the stop and lift, clicks and keys from `events.json`, master.
-10. **Render, gate, look.** `../production-video-editing/scripts/gate.py output/JOB.mp4 --script build.jsx --type product`, then a contact sheet, checked against the reference's notes, or beside its frames if the user asked you to open it. Fix and render again.
-11. **Deliver.** MP4, a vertical cut if asked, licences, honest notes. Save and close apps.
+6. **Pick the music** with `source.py music`. It saves each track's grid (beats, bars, sections, lifts) as `TRACK.grid.json`. Run `tools/music.py fit TRACK --hit <reveal s> --length <film s>` to start the track so the reveal lands on its lift, and note where the silence goes. Cut to its grid for silent films.
+7. **Voice** if needed, then time to `words.json`. Captions, when the film has them, come from `tools/captions.py build` (`--jsx` writes the `CAPS` that `kit.jsx captions()` takes).
+8. **Plan the timing.** Write every beat into `work/JOB/plan.json` (format in `tools/timing.py`) with the music grid, run `tools/timing.py snap` so each move lands on a beat and each cut on a beat or bar, then `tools/timing.py check` until it passes. Build from the snapped times.
+9. **Build in EffectCraft** with `../production-video-editing/assets/lib.jsx` and `kit.jsx`, then `assets/motion.jsx` (copy all three beside `build.jsx`). Check every beat.
+10. **Sound.** Music with the stop and lift, clicks and keys from `events.json`, master.
+11. **Render, gate, look.** `../production-video-editing/scripts/gate.py output/JOB.mp4 --script build.jsx --type product --plan work/JOB/plan.json` (add `--caps work/JOB/caps.json` with captions). It also runs `tools/motioncheck.py` on every frame: a one frame glitch fails, and pops, hard starts and hard stops are listed with their times. Look at each of those frames, then a contact sheet checked against the reference's notes, or beside its frames if the user asked you to open it. Fix and render again.
+12. **Deliver.** MP4, a vertical cut if asked, licences, honest notes. Save and close apps.
 
 ## Not allowed, ever
 The whole NEVER list: no AI look, no middle dots or dashes on screen, no boxed name cards, no fake UI, no generated music, sound or footage.
