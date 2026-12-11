@@ -6,7 +6,9 @@ Two kinds of film, each with its own skill:
 - **A person with overlays** (`production-video-editing`). Founder updates, interviews, ads, Reels, TikToks, Shorts. The speaker stays on screen, the camera stays still, and the product, messages, images and phrases appear as quiet overlays beside them with plain white text.
 - **A product film** (`launch-video`). Launches, demos, promos. Real product captures with smooth camera and UI motion, short plain lines, real archive footage, real music.
 
-Everything is built in **EffectCraft**, driven by Claude through MCP. Product clips, music, sound effects, footage and the voice are found, captured or made automatically, with a licence log. Music is always real and searched online, never generated.
+Full 2D films with nothing real to film (kinetic type, a logo sting, an explainer) are built in code with the [cinetic](https://github.com/Leonxlnx/cinetic) kit instead, as shape F of `launch-video`.
+
+Everything else is built in **EffectCraft**, driven by Claude through MCP. Product clips, music, sound effects, footage and the voice are found, captured or made automatically, with a licence log. Music is always real and searched online, never generated.
 
 ## What you need installed
 
@@ -20,6 +22,9 @@ Everything is built in **EffectCraft**, driven by Claude through MCP. Product cl
 | **Node.js and Google Chrome** | Recording your site and app | `node -v` |
 | **yt-dlp** | Finding footage and phrases | `yt-dlp --version` |
 | **whisper-cpp and uv** | Word timed transcripts, local voice | `whisper-cli --help` |
+| **librosa** (optional) | Beat tracked music grid: bars, sections, lifts | `python3 -c "import librosa"` |
+| **whisperX** (optional) | Captions with every word aligned to the audio, speaker labels | `python3 -c "import whisperx"` |
+| **Node 22** (2D films only) | The cinetic kit, fetched by `tools/cinetic/setup.sh` | `node -v` |
 
 `./setup.sh` checks everything. Claude installs what is missing as it works.
 
@@ -52,8 +57,26 @@ tools/
   voice/                         local AI voice (Qwen3-TTS, Chatterbox)
   fonts/                         Instrument Serif (OFL)
   measure.py                     cuts, tempo, loudness, contact sheets
+  music.py                       the music grid (beats, bars, sections, lifts), fitting a track to the film, snapping to beats
+  captions.py                    word timings (whisperX or whisper.cpp) and caption groups for EffectCraft and SRT
+  timing.py                      checks a beat plan against motion.md and lands moves on the beat
+  motioncheck.py                 measures a render frame by frame for glitches, pops, hard starts and stops
+  cinetic/                       fetches the pinned cinetic kit for full 2D films
+  requirements.txt               the Python packages
+tests/                           tests for the music grid, captions, timing plan and motion check
 input/  output/  work/           your files, finished films, per job projects (not committed)
 research/                        old measurements, kept as history, not used by the skills
+```
+
+## The engine
+
+- **Music.** Every track is measured into a grid: beats (the tempo may drift), bar lines, sections and the lift into each section. `tools/music.py fit` starts the track so the reveal lands on its biggest lift. Tested on a click track with known beats: tempo within 0.1 BPM, beats within 6 ms.
+- **Captions.** whisperX aligns every word to the audio; whisper.cpp is the fallback. Words are grouped into phrases at pauses and sentence ends, long phrases are cut where it reads best (no lone words, no line ending on "the" or "to"), the script fixes the spelling of names, and captions hand over without a flicker. Output is the `CAPS` that EffectCraft's `captions()` takes, plus SRT.
+- **Timing.** A beat plan is checked against every number in `motion.md` (move lengths, the 1.2 s rest, one thing at a time, line lengths, event counts, the ending) and snapped so moves land on the beat. After the render, every frame is measured for one frame glitches, sudden pops and moves that start or stop dead. `gate.py` runs all of it.
+- **2D films.** `tools/cinetic/setup.sh` fetches cinetic at a pinned commit; `launch-video/references/2d.md` says when to use it and which of our rules still apply on top (the NEVER list, no fake UI, real music, loudness).
+
+```bash
+python3 -m unittest discover -s tests
 ```
 
 ## Limits
