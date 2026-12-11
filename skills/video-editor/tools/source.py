@@ -143,8 +143,22 @@ def analyse(path):
     # first beat phase: the grid offset with the most onset energy
     per = 60 / bpm * fps; ph = max(np.arange(0, per, 1), key=lambda p: on[np.clip((p + per * np.arange(int(len(on) / per) - 1)).astype(int), 0, len(on) - 1)].sum())
     ev = float((np.diff(np.sign(on - on.mean() * 2.5)) > 0).sum() / (len(x) / sr) * 60)
+    first_beat = float(ph / fps)
+    # With librosa, the music grid (tools/music.py) gives a beat tracked tempo, the real first beat and the lift
+    # into a section. It is saved next to the track as TRACK.grid.json for timing.py and the edit.
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # -I leaves this folder off the path
+        import music
+        if music.have_librosa():
+            g = music.grid(path)
+            json.dump(g, open(path + ".grid.json", "w"), indent=1)
+            bpm, first_beat = g["tempo"], g["beats"][0] if g["beats"] else first_beat
+            if g.get("biggest_lift"):
+                lift = (int(round(g["biggest_lift"]["at"])), float(g["biggest_lift"]["db"]))
+    except Exception as e:
+        warn("music grid", e)
     return {"dur": round(len(x) / sr, 1), "bpm": round(float(bpm), 2), "beat_strength": round(float(strength), 2), "lufs": float(I[-1]) if I else None,
-            "first_beat": round(float(ph / fps), 3), "intro_s": intro, "lift_at": lift[0], "lift_db": round(lift[1], 1),
+            "first_beat": round(first_beat, 3), "intro_s": intro, "lift_at": lift[0], "lift_db": round(lift[1], 1),
             "dips": [int(i) for i in range(2, sec - 2) if rms[i] < np.median(rms) - 6][:12], "bass_share": round(float(lo.mean()), 3),
             "events_per_min": round(ev), "range_db": round(float(np.percentile(rms, 95) - np.percentile(rms, 10)), 1),
             "curve": " ".join(str(int(round(v))) for v in rms[:180])}

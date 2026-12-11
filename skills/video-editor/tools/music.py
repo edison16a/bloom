@@ -171,7 +171,8 @@ def _lifts(y, sr, starts, window=2.0):
         a, b = max(0.0, a), min(len(y) / sr, b)
         seg = y[int(a * sr):int(b * sr)]
         return 20 * math.log10(float(np.sqrt((seg ** 2).mean())) + 1e-6) if len(seg) else -120.0
-    return [{"at": round(s, 3), "db": round(level(s, s + window) - level(s - window, s), 1)} for s in starts[1:]]
+    # A section that starts in the first seconds is the music starting, not a lift.
+    return [{"at": round(s, 3), "db": round(level(s, s + window) - level(s - window, s), 1)} for s in starts[1:] if s >= window + 0.5]
 
 
 def _dips(y, sr, step=0.5):
