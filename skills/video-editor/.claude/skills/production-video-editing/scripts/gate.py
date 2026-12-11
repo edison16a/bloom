@@ -54,7 +54,9 @@ def main():
     f = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', a.render, '-vf', 'blackdetect=d=0.2:pix_th=0.04:pic_th=0.998,freezedetect=n=0.001:d=4', '-an', '-f', 'null', '-'], capture_output=True, text=True).stderr
     end = a.end or dur
     for m in re.finditer(r'black_start:([\d.]+) black_end:([\d.]+)', f):
-        if float(m[1]) < end - .3: bad.append(f'black {m[1]} to {m[2]}')
+        # Product films may go to black for the turn (structure.md: 0.4 to 1.5 s); anything longer is a hole.
+        if float(m[1]) < end - .3 and not (a.type == 'product' and float(m[2]) - float(m[1]) <= 1.5):
+            bad.append(f'black {m[1]} to {m[2]}')
     if a.type == 'person':
         for m in re.finditer(r'freeze_start: ([\d.]+)', f):
             if float(m[1]) < end - .3: bad.append(f'frozen picture at {m[1]} s')
