@@ -23,9 +23,11 @@ read and hands over to the next without a flicker.
 import argparse, difflib, json, os, re, shutil, subprocess, sys, tempfile
 
 STYLES = {
+    # cps is a comfortable reading speed; a caption is flagged only past 1.25 times it (about 21 a second,
+    # the most adults can read). Fast speech can pass it however the words are grouped.
     # look.md: 34 px medium white at the bottom, one or two lines. vertical.md: 54 to 60 px, one or two lines.
     "landscape": {"line": 42, "lines": 2, "min": 0.8, "max": 3.2, "cps": 17.0},
-    "vertical": {"line": 24, "lines": 2, "min": 0.7, "max": 2.4, "cps": 15.0},
+    "vertical": {"line": 24, "lines": 2, "min": 0.7, "max": 2.4, "cps": 17.0},
 }
 PAUSE = 0.35          # a breath of this length starts a new caption
 JOIN = 0.25           # gaps shorter than this are closed, so captions hand over without a blank frame
